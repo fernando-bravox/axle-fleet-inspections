@@ -4,11 +4,13 @@
 
 Select a vehicle and leave one check blank. Save to place it on hold. Repeat with all checks passed to clear it for dispatch.
 
+[Open live demo ↗](https://fernando-bravox.github.io/fernando-bravox/campus.html#Axle) · [All seven projects](https://fernando-bravox.github.io/fernando-bravox/)
+
 ![Axle application](preview.jpg)
 
 ## Try it
 
-Download [index.html](index.html) and open it locally in a desktop browser. The standalone demo saves changes in browser storage and uses fictional data. The API edition runs separately.
+Download [index.html](https://github.com/fernando-bravox/axle-fleet-inspections/raw/refs/heads/main/index.html) and open it locally in a desktop browser. The standalone demo saves changes in browser storage and uses fictional data. The API edition runs separately.
 
 ## Server edition
 
