@@ -4,11 +4,13 @@
 
 Select a vehicle and leave one check blank. Save to place it on hold. Repeat with all checks passed to clear it for dispatch.
 
-[Open live demo ↗](https://fernando-bravox.github.io/fernando-bravox/campus.html#Axle) · [All seven projects](https://fernando-bravox.github.io/fernando-bravox/)
+[Open live demo ↗](https://fernando-bravox.github.io/fernando-bravox/axle.html) · [All seven projects](https://fernando-bravox.github.io/fernando-bravox/)
 
 ![Axle application](preview.jpg)
 
 ## Try it
+
+Register vehicles, inspect each unit and export a fleet status report. The interface starts in English. Choose ES for Spanish or EN to switch back. The browser remembers your selection.
 
 Download [index.html](https://github.com/fernando-bravox/axle-fleet-inspections/raw/refs/heads/main/index.html) and open it locally in a desktop browser. The standalone demo saves changes in browser storage and uses fictional data. The API edition runs separately.
 

@@ -26,3 +26,11 @@ test("Serialize competing updates and isolate schools", async () => {
   const db = await globalThis.portfolioDB;
   await (db.close ? db.close() : db.end());
 });
+test("Additional workflow and state changes", () => {
+  const state = seed("oak");
+  const n = apply(state, { type: "register", label: "EC-14", version: 0 });
+  assert.equal(n.units.length, 5);
+  assert.throws(() =>
+    apply(n, { type: "register", label: "ec-14", version: 1 }),
+  );
+});

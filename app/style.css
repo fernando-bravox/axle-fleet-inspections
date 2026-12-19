@@ -379,3 +379,92 @@ input[type="checkbox"] {
     right: -18px;
   }
 }
+.langs {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  border: 1px solid #65716a;
+  padding: 3px;
+  border-radius: 12px;
+}
+.langs button {
+  min-width: 36px;
+  min-height: 32px;
+  padding: 4px 7px;
+  color: inherit;
+  background: transparent;
+  font: 600 13px Arial;
+  border-radius: 8px;
+  border: 0;
+  cursor: pointer;
+}
+.langs button[aria-pressed="true"] {
+  color: #101918;
+  background: var(--accent, #cbfb79);
+}
+.langs button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+@media (max-width: 620px) {
+  header {
+    height: auto !important;
+    min-height: 76px;
+    flex-wrap: wrap;
+    padding: 12px 0;
+    gap: 8px;
+  }
+  header select {
+    max-width: 44%;
+    padding: 9px 4px !important;
+    font-size: 13px;
+  }
+  header a {
+    gap: 4px;
+    font-size: 13px;
+  }
+  .hero strong {
+    font-size: 34px;
+  }
+  .hero small {
+    letter-spacing: 0;
+  }
+  .heading {
+    flex-wrap: wrap;
+  }
+  nav {
+    flex-wrap: wrap;
+  }
+  .bar button {
+    white-space: normal;
+  }
+}
+.secondary {
+  color: var(--accent);
+  border: 1px solid #58605b;
+  background: transparent;
+}
+.team {
+  margin-top: 16px;
+  width: 100%;
+}
+.heading {
+  flex-wrap: wrap;
+}
+.heading button {
+  margin-left: auto;
+}
+.row button {
+  padding: 9px;
+}
+form.bar {
+  margin-bottom: 16px;
+}
+@media (max-width: 600px) {
+  .heading button {
+    margin-left: 0;
+  }
+  .row {
+    overflow-wrap: anywhere;
+  }
+}

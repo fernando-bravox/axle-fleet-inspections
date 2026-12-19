@@ -1,4 +1,5 @@
 "use client";
+import { LanguageProvider, Languages, useLocale } from "./locale.jsx";
 import React, { useState, useEffect } from "react";
 import { ArrowLeft, ArrowUpRight, ArrowDownLeft, Truck } from "lucide-react";
 import { seed, apply } from "../projects/domain.js";
@@ -9,10 +10,11 @@ const config = [
   Truck,
   "#ffda6e",
 ];
-const money = (n) =>
-  new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(
-    n / 100,
-  );
+const formatAmount = (n, lang) =>
+  new Intl.NumberFormat(lang === "es" ? "es-EC" : "en-US", {
+    style: "currency",
+    currency: "USD",
+  }).format(n / 100);
 const sum = (rows) => rows.reduce((t, b) => t + b.amount, 0);
 const sample = "4101,3250\n4102,7500\n4104,1000";
 function Art({ i }) {
@@ -87,16 +89,18 @@ function Art({ i }) {
   );
 }
 function Summary({ i, title, value, caption }) {
+  const { t, lang } = useLocale();
   return (
     <div className="hero">
       <Art i={i} />
-      <small>{title}</small>
+      <small>{t(title)}</small>
       <strong>{value}</strong>
-      {caption}
+      {t(caption)}
     </div>
   );
 }
 function Fleet({ s, send }) {
+  const { t, lang } = useLocale();
   const [id, set] = useState(0),
     unit = s.units[id],
     checks = ["Brakes", "Lights", "Tires"];
@@ -105,58 +109,90 @@ function Fleet({ s, send }) {
       <div>
         <Summary
           i={4}
-          title="CLEARED FOR DISPATCH"
+          title={t("CLEARED FOR DISPATCH")}
           value={
             s.units.filter((u) => u.history[0]?.result === "Ready").length +
             " / " +
             s.units.length
           }
-          caption="Fleet readiness"
+          caption={t("Fleet readiness")}
         />
         <article>
+          <form className="bar" onSubmit={send("register")}>
+            <input
+              name="label"
+              required
+              maxLength="40"
+              placeholder={t("Vehicle ID")}
+              aria-label={t("Vehicle ID")}
+            />
+            <button>{t("Register")}</button>
+          </form>
           {s.units.map((u) => (
             <button
               className={"unit " + (id === u.id ? "on" : "")}
               key={u.id}
               onClick={() => set(u.id)}
             >
-              {u.label}
-              <span>{u.history[0]?.result || "Pending"}</span>
+              {t(u.label)}
+              <span>{t(u.history[0]?.result || "Pending")}</span>
             </button>
           ))}
         </article>
       </div>
       <article>
-        <h3>{unit.label} · Inspection</h3>
+        <h3>
+          {t(unit.label)} · {t("Inspection")}
+        </h3>
         <p>
-          Check each passing item. Any unchecked item places the vehicle on
-          hold.
+          {t(
+            "Check each passing item. Any unchecked item places the vehicle on hold.",
+          )}
         </p>
         <form key={id} onSubmit={send("inspect", { id })}>
           {checks.map((v, j) => (
             <label className="row" key={v}>
               <input type="checkbox" name={"check" + j} />
-              {v}
+              {t(v)}
             </label>
           ))}
-          <button>Save inspection</button>
+          <button>{t("Save inspection")}</button>
         </form>
-        <h3>Inspection history</h3>
+        <h3>{t("Inspection history")}</h3>
         {unit.history.map((e, k) => (
           <div className="row" key={k}>
-            {e.result}{" "}
+            {t(e.result)}{" "}
             <p>
-              {checks.filter((_, j) => !e.checks[j]).join(", ") ||
-                "All checks passed"}
+              {checks
+                .filter((_, j) => !e.checks[j])
+                .map(t)
+                .join(", ") || t("All checks passed")}
             </p>
           </div>
         ))}
-        {!unit.history.length && <p>No inspections yet</p>}
+        {!unit.history.length && <p>{t("No inspections yet")}</p>}
       </article>
     </div>
   );
 }
+function exportCsv(rows) {
+  const cell = (x) => {
+    let v = String(x);
+    if (typeof x === "string" && /^\s*[=+@-]/.test(v)) v = "'" + v;
+    return '"' + v.replaceAll('"', '""') + '"';
+  };
+  const blob = new Blob(
+    ["\ufeff" + rows.map((row) => row.map(cell).join(",")).join("\r\n")],
+    { type: "text/csv;charset=utf-8" },
+  );
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = config[0] + ".csv";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
 function Workspace({ i, school, setSchool, offline }) {
+  const { t, lang } = useLocale();
   const [s, set] = useState(null),
     [busy, lock] = useState(false),
     [msg, note] = useState("");
@@ -216,11 +252,12 @@ function Workspace({ i, school, setSchool, offline }) {
   return (
     <div style={{ "--accent": color }}>
       <header>
-        <a href="https://github.com/fernando-bravox">
-          <ArrowLeft /> All projects
+        <Languages />
+        <a href="https://fernando-bravox.github.io/fernando-bravox/">
+          <ArrowLeft /> {t("All projects")}
         </a>
         <select
-          aria-label="Demo school"
+          aria-label={t("Demo school")}
           disabled={busy}
           value={school}
           onChange={(e) => setSchool(e.target.value)}
@@ -234,12 +271,31 @@ function Workspace({ i, school, setSchool, offline }) {
           <Icon />
           {name}
         </h2>
-        <small>{title.toUpperCase()}</small>
+        <small>{t(title).toUpperCase()}</small>
+        {s && (
+          <button
+            className="secondary"
+            onClick={() => {
+              const rows = [
+                ["Vehicle", "Status", "History"],
+                ...s.units.map((u) => [
+                  t(u.label),
+                  t(u.history[0]?.result || "Pending"),
+                  u.history.map((h) => t(h.result)).join(" / "),
+                ]),
+              ];
+              rows[0] = rows[0].map(t);
+              exportCsv(rows);
+            }}
+          >
+            {t("Export CSV")}
+          </button>
+        )}
       </div>
       <div role="status">
-        {busy ? "Syncing…" : msg || "Sandbox · fictional data"}
+        {t(busy ? "Syncing…" : msg || "Sandbox · fictional data")}
         {msg && msg !== "Saved successfully" && (
-          <button onClick={() => act()}>Refresh</button>
+          <button onClick={() => act()}>{t("Refresh")}</button>
         )}
       </div>
       <fieldset disabled={busy}>
@@ -248,7 +304,15 @@ function Workspace({ i, school, setSchool, offline }) {
     </div>
   );
 }
-export default function Page({ offline = false }) {
+export default function Page(props) {
+  return (
+    <LanguageProvider>
+      <Screen {...props} />
+    </LanguageProvider>
+  );
+}
+function Screen({ offline = false }) {
+  const { t, lang } = useLocale();
   const [school, setSchool] = useState("oak");
   return (
     <main>
@@ -259,7 +323,9 @@ export default function Page({ offline = false }) {
         offline={offline}
       />
       <footer>
-        {offline ? "Offline demo · browser storage" : "API demo · PostgreSQL"}
+        {t(
+          offline ? "Offline demo · browser storage" : "API demo · PostgreSQL",
+        )}
       </footer>
     </main>
   );

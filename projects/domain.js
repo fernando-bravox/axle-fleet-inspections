@@ -23,6 +23,19 @@ export function apply(source, a) {
     throw Error("Enter a short description.");
   const s = structuredClone(source);
   switch (a.type) {
+    case "register": {
+      if (
+        typeof a.label !== "string" ||
+        !a.label.trim() ||
+        a.label.length > 40 ||
+        s.units.some(
+          (u) => u.label.toLowerCase() === a.label.trim().toLowerCase(),
+        )
+      )
+        throw Error("Invalid or duplicate vehicle.");
+      s.units.push({ id: s.units.length, label: a.label.trim(), history: [] });
+      break;
+    }
     case "inspect":
       inspect(s, a);
       break;
