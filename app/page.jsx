@@ -1,4 +1,5 @@
 "use client";
+import AccountGate from "./account.jsx";
 import React, { useState, useEffect } from "react";
 import { LanguageProvider, Languages, useLocale } from "./locale.jsx";
 import { seed, apply } from "../projects/domain.js";
@@ -317,7 +318,7 @@ function Workspace({ i, school, setSchool, offline }) {
 export default function Page(props) {
   return (
     <LanguageProvider>
-      <Screen {...props} />
+      {props.offline ? <Screen {...props} /> : <AccountGate><Screen {...props} /></AccountGate>}
     </LanguageProvider>
   );
 }

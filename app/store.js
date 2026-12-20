@@ -1,10 +1,14 @@
 import { PGlite } from "@electric-sql/pglite";
 import pg from "pg";
+import { mkdirSync } from "node:fs";
+import { resolve } from "node:path";
 import { apply, seed } from "../projects/domain.js";
 async function connect() {
+  const directory = process.env.APP_DATA_DIR || "./data";
+  if (!process.env.DATABASE_URL && !process.env.NODE_TEST_CONTEXT) mkdirSync(directory,{recursive:true,mode:0o700});
   const db = process.env.DATABASE_URL
     ? new pg.Pool({ connectionString: process.env.DATABASE_URL })
-    : new PGlite();
+    : new PGlite(process.env.NODE_TEST_CONTEXT ? undefined : resolve(directory,"workspace.pgdata"));
   await db.query(
     "CREATE TABLE IF NOT EXISTS axle_workspaces (visitor uuid, school text, state jsonb NOT NULL, PRIMARY KEY(visitor,school))",
   );

@@ -1,0 +1,26 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+process.env.APP_DATA_DIR=mkdtempSync(join(tmpdir(),"accounts-"));
+const {register,login,current,logout,profile,changePassword,activity,openAuth}=await import("../app/auth.js");
+test("Registration, secure sessions, private accounts, profile and password", async()=>{
+ const a=await register({name:"Alex",email:"alex@example.test",password:"correct-horse-alpha"});
+ const b=await register({name:"Sam",email:"sam@example.test",password:"correct-horse-bravo"});
+ assert.notEqual(current(a).id,current(b).id);
+ assert.equal(current("f".repeat(64)),null);
+ await assert.rejects(login({email:"alex@example.test",password:"wrong"}));
+ await assert.rejects(register({name:"Alex",email:"alex@example.test",password:"correct-horse-alpha"}));
+ const s=await login({email:"alex@example.test",password:"correct-horse-alpha"});
+ assert.equal(current(s).id,current(a).id);
+ assert.equal(profile(a,{name:"Alex New"}).name,"Alex New");
+ await changePassword(a,{currentPassword:"correct-horse-alpha",password:"replacement-alpha"});
+ assert.equal(current(s),null);
+ assert.ok(activity(a).some(x=>x.event==="Password changed"));
+ const d=openAuth(process.env.APP_DATA_DIR);
+ assert.equal(d.prepare("SELECT COUNT(*) c FROM users").get().c,2);
+ assert.ok(!d.prepare("SELECT password_hash FROM users LIMIT 1").get().password_hash.includes("replacement"));
+ d.close();
+ logout(a); assert.equal(current(a),null); assert.ok(current(b));
+});
