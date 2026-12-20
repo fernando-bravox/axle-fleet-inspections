@@ -1,0 +1,10 @@
+{
+  "id": "axle",
+  "port": 4109,
+  "keys": [
+    "axle-fleet-inspections-oak",
+    "axle-fleet-inspections-bay"
+  ],
+  "cover": "../preview.jpg",
+  "app": "../index.html"
+}
