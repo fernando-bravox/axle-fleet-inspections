@@ -1,22 +1,20 @@
 import { NextResponse } from "next/server";
+import { current } from "../../auth.js";
 import { run } from "../../store.js";
 export async function POST(req) {
   if (req.headers.get("content-type") !== "application/json")
     return NextResponse.json({ error: "Expected JSON" }, { status: 415 });
-  const cookie = req.cookies.get("axle_visitor")?.value;
-  const visitor = /^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(cookie)
-    ? cookie
-    : crypto.randomUUID();
+  const user = current(req.cookies.get("axle_session")?.value);
+  if (!user) return NextResponse.json({error:"Sign in required."},{status:401});
+  const visitor=user.id;
+  const origin=req.headers.get("origin");
+  if(origin && origin!==(process.env.APP_ORIGIN || new URL(req.url).origin))return NextResponse.json({error:"Invalid origin."},{status:403});
   try {
     const body = await req.text();
     if (body.length > 12000) throw Error("Request too large.");
     const { school, action } = JSON.parse(body);
     const res = NextResponse.json(await run(visitor, school, action));
-    res.cookies.set("axle_visitor", visitor, {
-      httpOnly: true,
-      sameSite: "strict",
-      path: "/",
-    });
+    res.headers.set("Cache-Control","no-store");
     return res;
   } catch (e) {
     const known =

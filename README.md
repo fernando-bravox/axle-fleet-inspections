@@ -25,6 +25,10 @@ npm run build
 npm start -- -H 127.0.0.1
 ```
 
-Open http://127.0.0.1:3000. Run `npm run offline` to regenerate the standalone file. The default server uses embedded PostgreSQL via PGlite in memory. Set DATABASE_URL to a dedicated PostgreSQL instance for persistence.
+Open http://127.0.0.1:3000. Run `npm run offline` to regenerate the standalone file. The server persists workspace records in embedded PostgreSQL (PGlite) under `data/workspace.pgdata` by default. Set DATABASE_URL to use an external PostgreSQL instance instead.
 
-POST JSON to /api/workspace using `{"school":"oak"}` to load a workspace. Reuse the visitor cookie and add an action with the current version to submit an update. See [examples](tests/domain.mjs) and [database transactions](app/store.js). Concurrent updates are serialized by workspace. Anonymous demo cookies are unsuitable for production authorization.
+## Accounts and local deployment
+
+Register on the server application's sign-in screen; users are isolated by UUID. Passwords use salted scrypt hashes, sessions are stored as token hashes in SQLite, and the account screen supports profile edits, password changes, recent activity and sign-out. The existing static portfolio preview remains separate and uses fictional browser-local records only.
+
+No paid database or cloud service is required. Node.js 24 includes SQLite; the first startup creates `data/accounts.sqlite` and `data/workspace.pgdata`. The schema and initialization code are in `app/auth.js` and `app/store.js`; do not commit live databases. Copy the entire data directory while the server is stopped to back up the local installation. Configure `APP_DATA_DIR` to a persistent mounted directory for container deployment. For HTTPS set `COOKIE_SECURE=true` and `APP_ORIGIN=https://your-host`. Use a single server instance for the embedded databases and a reverse proxy with HTTPS and request limits. No email delivery or password reset service is configured. Account tests: `node --test tests/auth.mjs`. Existing sample data remains fictional; no payment gateway is connected.
