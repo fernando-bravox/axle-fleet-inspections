@@ -3,7 +3,8 @@
   "port": 4109,
   "keys": [
     "axle-fleet-inspections-oak",
-    "axle-fleet-inspections-bay"
+    "axle-fleet-inspections-bay",
+    "sections"
   ],
   "cover": "../preview.jpg",
   "app": "../index.html"

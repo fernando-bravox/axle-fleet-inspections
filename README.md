@@ -8,6 +8,16 @@ Register and rename vehicles. Only vehicles without inspections can be removed. 
 
 ![Axle application](preview.jpg)
 
+## Workspace navigation
+
+**Overview** · Inspections · Dispatch · Fuel log · Renewals · Fleet report
+
+**Resumen** · Inspecciones · Despacho · Combustible · Renovaciones · Estado de flota
+
+Open a report row to schedule a follow-up. Search and filter the report before exporting CSV. The calendar and fuel log records are saved with the active account and workspace. Guest changes last only for the current visit.
+
+Entra desde el portafolio o usa el servidor SQLite para ver las seis secciones. El archivo HTML sin sesión mantiene la vista principal.
+
 ## Run Axle with accounts and SQLite
 
 [Download this repository as a ZIP](https://github.com/fernando-bravox/axle-fleet-inspections/archive/refs/heads/main.zip). Extract it, open a terminal at the repository root and use Node.js 24. This edition uses built-in Node modules and the bundled browser client.
