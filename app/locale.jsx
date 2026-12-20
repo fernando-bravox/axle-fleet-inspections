@@ -69,6 +69,7 @@ export function Languages() {
 }
 
 const es = {
+  "Invalid record.": "Registro no disponible.",
   "Invalid refund.": "Devolución no válida.",
   Refund: "Devolver",
   Refunded: "Devuelto",
@@ -214,8 +215,8 @@ const es = {
   "Enter a short description.": "Escribe una descripción breve.",
   "Unknown operation.": "Operación desconocida.",
   "Enter $0.01 to $10,000.": "Ingresa entre $0,01 y $10.000.",
-  "Insufficient funds. Add demo credit first.":
-    "Saldo insuficiente. Recarga la cuenta de prueba.",
+  "Insufficient funds. Add credit first.":
+    "Saldo insuficiente. Recarga la cuenta.",
   "Complete the checklist.": "Completa la lista de verificación.",
   "Unknown priority.": "Prioridad desconocida.",
   "Refresh the incident queue.": "Actualiza los incidentes.",
